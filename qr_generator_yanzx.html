@@ -1,0 +1,1275 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QR Code Generator | YanzxOfficial</title>
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.1/build/qrcode.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Poppins', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        /* Efek partikel/latar belakang dinamis */
+        .particles {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+        }
+        
+        .particle {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.6);
+            border-radius: 50%;
+            animation: float 15s infinite linear;
+        }
+        
+        @keyframes float {
+            0% {
+                transform: translateY(0) translateX(0) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100vh) translateX(100vw) rotate(360deg);
+                opacity: 0;
+            }
+        }
+        
+        .container {
+            max-width: 800px;
+            width: 100%;
+            background-color: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            padding: 40px;
+            margin: 20px;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            z-index: 1;
+        }
+        
+        .container:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+        }
+        
+        /* Efek kilau pada container */
+        .container::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(
+                to bottom right,
+                rgba(255, 255, 255, 0) 0%,
+                rgba(255, 255, 255, 0) 40%,
+                rgba(255, 255, 255, 0.1) 45%,
+                rgba(255, 255, 255, 0.2) 50%,
+                rgba(255, 255, 255, 0.1) 55%,
+                rgba(255, 255, 255, 0) 60%,
+                rgba(255, 255, 255, 0) 100%
+            );
+            transform: rotate(30deg);
+            animation: shine 8s infinite linear;
+            z-index: -1;
+        }
+        
+        @keyframes shine {
+            0% {
+                transform: translateX(-100%) translateY(-100%) rotate(30deg);
+            }
+            100% {
+                transform: translateX(100%) translateY(100%) rotate(30deg);
+            }
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            position: relative;
+        }
+        
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 36px;
+            background: linear-gradient(to right, #43cea2, #185a9d);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            position: relative;
+            display: inline-block;
+            padding: 0 10px;
+            animation: glow 2s infinite alternate;
+        }
+        
+        @keyframes glow {
+            from {
+                text-shadow: 0 0 5px rgba(67, 206, 162, 0.5);
+            }
+            to {
+                text-shadow: 0 0 15px rgba(67, 206, 162, 0.8), 0 0 20px rgba(67, 206, 162, 0.6);
+            }
+        }
+        
+        h1::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(to right, transparent, #43cea2, transparent);
+            border-radius: 3px;
+        }
+        
+        .subtitle {
+            color: #7f8c8d;
+            font-size: 18px;
+            margin-bottom: 20px;
+            font-weight: 500;
+        }
+        
+        .divider {
+            height: 2px;
+            background: linear-gradient(to right, transparent, #43cea2, transparent);
+            margin: 30px 0;
+            position: relative;
+        }
+        
+        .divider::before,
+        .divider::after {
+            content: '';
+            position: absolute;
+            top: -5px;
+            width: 10px;
+            height: 10px;
+            background: #43cea2;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+        
+        .divider::before {
+            left: 30%;
+        }
+        
+        .divider::after {
+            right: 30%;
+        }
+        
+        .input-section { 
+            margin-bottom: 30px; 
+        }
+        
+        h2 {
+            font-size: 22px;
+            color: #2c3e50;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            position: relative;
+        }
+        
+        h2 i { 
+            margin-right: 12px; 
+            color: #43cea2; 
+            background: rgba(67, 206, 162, 0.1);
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+        }
+        
+        h2:hover i {
+            transform: rotate(15deg) scale(1.1);
+            background: rgba(67, 206, 162, 0.2);
+        }
+        
+        .input-group { 
+            margin-bottom: 25px; 
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: #34495e;
+            display: flex;
+            align-items: center;
+        }
+        
+        label i { 
+            margin-right: 10px; 
+            color: #43cea2; 
+            width: 24px;
+            text-align: center;
+        }
+        
+        input[type="text"], select, textarea {
+            width: 100%;
+            padding: 16px 20px;
+            border: 2px solid #eef2f7;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: all 0.3s;
+            background: #f8fafc;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.05);
+            resize: vertical;
+        }
+        
+        input[type="text"]:focus, select:focus, textarea:focus {
+            border-color: #43cea2;
+            outline: none;
+            box-shadow: 0 0 0 4px rgba(67, 206, 162, 0.2);
+            background: #fff;
+            transform: translateY(-2px);
+        }
+        
+        .radio-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        
+        .radio-option {
+            display: flex;
+            align-items: center;
+            background: #f8f9fa;
+            padding: 15px 20px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+            flex: 1;
+            min-width: 140px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+        
+        .radio-option:hover {
+            background: #e9ecef;
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        .radio-option input { 
+            margin-right: 12px; 
+        }
+        
+        .radio-option.selected {
+            border-color: #43cea2;
+            background: linear-gradient(to right, #e8f6f1, #f0faf7);
+            box-shadow: 0 6px 12px rgba(67, 206, 162, 0.15);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .radio-option.selected::after {
+            content: '';
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            width: 30px;
+            height: 30px;
+            background: #43cea2;
+            border-radius: 50%;
+            opacity: 0.2;
+        }
+        
+        .radio-option.selected::before {
+            content: '\f00c';
+            font-family: 'Font Awesome 5 Free';
+            font-weight: 900;
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            color: #43cea2;
+            font-size: 12px;
+            z-index: 1;
+        }
+        
+        button {
+            background: linear-gradient(to right, #43cea2, #185a9d);
+            color: white;
+            border: none;
+            padding: 17px 30px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 17px;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 5px 15px rgba(67, 206, 162, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: 0.5s;
+        }
+        
+        button:hover::before {
+            left: 100%;
+        }
+        
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(67, 206, 162, 0.4);
+        }
+        
+        button:active { 
+            transform: translateY(1px); 
+            box-shadow: 0 3px 10px rgba(67, 206, 162, 0.3);
+        }
+        
+        button i { 
+            margin-right: 12px; 
+        }
+        
+        .result-section {
+            text-align: center;
+            margin: 35px 0;
+            display: none;
+            animation: fadeIn 0.7s ease;
+            position: relative;
+        }
+        
+        @keyframes fadeIn {
+            from { 
+                opacity: 0; 
+                transform: translateY(30px); 
+            }
+            to { 
+                opacity: 1; 
+                transform: translateY(0); 
+            }
+        }
+        
+        #qrcode {
+            margin: 25px auto;
+            padding: 20px;
+            background-color: white;
+            border-radius: 15px;
+            display: inline-block;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            border: 1px solid #eee;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        #qrcode::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(to right, #43cea2, #185a9d);
+        }
+        
+        .download-btn {
+            background: linear-gradient(to right, #43cea2, #185a9d);
+            margin-top: 25px;
+            padding: 17px 35px;
+            animation: pulse 2s infinite;
+        }
+        
+        .create-again-btn {
+            background: linear-gradient(to right, #185a9d, #43cea2);
+            margin-top: 15px;
+            padding: 15px 25px;
+            display: none;
+        }
+        
+        .rating-btn {
+            background: linear-gradient(to right, #ff7e5f, #feb47b);
+            margin-top: 10px;
+            padding: 12px 20px;
+            font-size: 15px;
+        }
+        
+        .success-message {
+            color: #27ae60;
+            margin-top: 20px;
+            font-weight: 600;
+            display: none;
+            font-size: 18px;
+            animation: pulse 1.5s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { 
+                transform: scale(1); 
+            }
+            50% { 
+                transform: scale(1.05); 
+            }
+            100% { 
+                transform: scale(1); 
+            }
+        }
+        
+        .error-message {
+            color: #e74c3c;
+            margin-top: 12px;
+            font-weight: 500;
+            display: none;
+            padding: 10px 15px;
+            background: rgba(231, 76, 60, 0.1);
+            border-radius: 8px;
+            border-left: 4px solid #e74c3c;
+            animation: shake 0.5s ease;
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-5px); }
+            40%, 80% { transform: translateX(5px); }
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 35px;
+            color: #7f8c8d;
+            font-size: 15px;
+            position: relative;
+        }
+        
+        footer::before {
+            content: '';
+            position: absolute;
+            top: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 50%;
+            height: 1px;
+            background: linear-gradient(to right, transparent, #ddd, transparent);
+        }
+        
+        .author-credit {
+            margin-top: 10px;
+            font-size: 14px;
+        }
+        
+        .author-link {
+            color: #43cea2;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s;
+            position: relative;
+        }
+        
+        .author-link::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: #43cea2;
+            transition: width 0.3s;
+        }
+        
+        .author-link:hover {
+            color: #185a9d;
+        }
+        
+        .author-link:hover::after {
+            width: 100%;
+        }
+        
+        /* Modal Rating */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+            transform: translateY(50px);
+            transition: transform 0.5s ease;
+            position: relative;
+        }
+        
+        .modal-overlay.active .modal-content {
+            transform: translateY(0);
+        }
+        
+        .close-modal {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            font-size: 24px;
+            cursor: pointer;
+            color: #7f8c8d;
+            transition: color 0.3s;
+        }
+        
+        .close-modal:hover {
+            color: #e74c3c;
+        }
+        
+        .modal-title {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #2c3e50;
+            font-size: 24px;
+        }
+        
+        .rating-stars {
+            display: flex;
+            justify-content: center;
+            margin: 25px 0;
+            gap: 10px;
+        }
+        
+        .star {
+            font-size: 40px;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: #ddd;
+        }
+        
+        .star:hover {
+            transform: scale(1.2);
+        }
+        
+        .star.active {
+            color: #ffc107;
+        }
+        
+        .emoji-expression {
+            text-align: center;
+            font-size: 60px;
+            margin: 15px 0;
+            height: 70px;
+            transition: all 0.3s;
+        }
+        
+        .rating-text {
+            text-align: center;
+            margin: 15px 0;
+            font-weight: 600;
+            color: #2c3e50;
+            font-size: 18px;
+            min-height: 30px;
+        }
+        
+        .rating-comment {
+            margin: 20px 0;
+        }
+        
+        .rating-comment textarea {
+            min-height: 100px;
+        }
+        
+        .submit-rating {
+            width: 100%;
+            background: linear-gradient(to right, #43cea2, #185a9d);
+            padding: 15px;
+            font-size: 16px;
+            margin-top: 15px;
+        }
+        
+        .rating-success {
+            text-align: center;
+            display: none;
+        }
+        
+        .rating-success i {
+            font-size: 60px;
+            color: #27ae60;
+            margin-bottom: 20px;
+        }
+        
+        .rating-success h3 {
+            margin-bottom: 15px;
+            color: #2c3e50;
+        }
+        
+        /* Animasi Konfeti */
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            background-color: #f0f;
+            opacity: 0;
+            z-index: 1001;
+            pointer-events: none;
+        }
+        
+        @keyframes confettiRain {
+            0% {
+                opacity: 1;
+                transform: translateY(-100px) translateX(0) rotate(0deg);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(100vh) translateX(100px) rotate(360deg);
+            }
+        }
+        
+        /* Responsive Styles */
+        @media (max-width: 900px) {
+            .container {
+                padding: 30px;
+            }
+            
+            h1 {
+                font-size: 32px;
+            }
+            
+            .subtitle {
+                font-size: 16px;
+            }
+            
+            .radio-group {
+                gap: 12px;
+            }
+            
+            .radio-option {
+                min-width: 120px;
+                padding: 12px 15px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 25px;
+            }
+            
+            h1 {
+                font-size: 28px;
+            }
+            
+            h2 {
+                font-size: 20px;
+            }
+            
+            .radio-group {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .radio-option {
+                width: 100%;
+                min-width: unset;
+            }
+            
+            input[type="text"], select, textarea {
+                padding: 14px 16px;
+            }
+            
+            button {
+                width: 100%;
+                padding: 16px;
+            }
+            
+            #qrcode {
+                padding: 15px;
+                max-width: 100%;
+            }
+            
+            #qrcode canvas {
+                max-width: 100%;
+                height: auto;
+            }
+            
+            .modal-content {
+                padding: 20px;
+            }
+            
+            .star {
+                font-size: 35px;
+            }
+            
+            .emoji-expression {
+                font-size: 50px;
+                height: 60px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+            }
+            
+            .container {
+                padding: 20px;
+                margin: 10px;
+            }
+            
+            h1 {
+                font-size: 24px;
+            }
+            
+            .subtitle {
+                font-size: 14px;
+            }
+            
+            h2 {
+                font-size: 18px;
+            }
+            
+            h2 i {
+                width: 35px;
+                height: 35px;
+            }
+            
+            .radio-option {
+                padding: 10px 12px;
+            }
+            
+            input[type="text"], select, textarea {
+                padding: 12px 14px;
+                font-size: 15px;
+            }
+            
+            button {
+                padding: 14px;
+                font-size: 16px;
+            }
+            
+            .download-btn, .create-again-btn, .rating-btn {
+                width: 100%;
+            }
+            
+            footer {
+                font-size: 14px;
+            }
+            
+            .author-credit {
+                font-size: 13px;
+            }
+            
+            .rating-stars {
+                gap: 5px;
+            }
+            
+            .star {
+                font-size: 30px;
+            }
+            
+            .emoji-expression {
+                font-size: 45px;
+                height: 55px;
+            }
+            
+            .rating-text {
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Efek partikel latar belakang -->
+    <div class="particles" id="particles"></div>
+    
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-qrcode"></i> QR CODE GENERATOR</h1>
+            <p class="subtitle">Pembuat Kode QR untuk berbagai kebutuhan</p>
+        </header>
+        
+        <div class="divider"></div>
+        
+        <div class="input-section" id="inputSection">
+            <h2><i class="fas fa-cog"></i> Pilih tipe input:</h2>
+            
+            <div class="radio-group">
+                <div class="radio-option selected" id="customOption">
+                    <input type="radio" id="custom" name="inputType" value="custom" checked>
+                    <label for="custom">Input Custom</label>
+                </div>
+                <div class="radio-option" id="urlOption">
+                    <input type="radio" id="url" name="inputType" value="url">
+                    <label for="url">URL</label>
+                </div>
+                <div class="radio-option" id="whatsappOption">
+                    <input type="radio" id="whatsapp" name="inputType" value="whatsapp">
+                    <label for="whatsapp">WhatsApp</label>
+                </div>
+                <div class="radio-option" id="contactOption">
+                    <input type="radio" id="contact" name="inputType" value="contact">
+                    <label for="contact">Kontak</label>
+                </div>
+            </div>
+            
+            <div class="input-group">
+                <label for="customText" id="inputLabel"><i class="fas fa-pen"></i> Masukkan custom text:</label>
+                <input type="text" id="customText" placeholder="Ketik teks atau URL di sini">
+                <div class="error-message" id="errorMessage"></div>
+            </div>
+            
+            <button id="generateBtn">
+                <i class="fas fa-bolt"></i> Generate QR Code
+            </button>
+        </div>
+        
+        <div class="result-section" id="resultSection">
+            <h2><i class="fas fa-check-circle"></i> QR Code Berhasil Dibuat!</h2>
+            <div id="qrcode"></div>
+            <p class="success-message" id="successMessage">
+                <i class="fas fa-check"></i> QR code berhasil dibuat
+            </p>
+            <button class="download-btn" id="downloadBtn">
+                <i class="fas fa-download"></i> Download QR Code
+            </button>
+            <button class="create-again-btn" id="createAgainBtn">
+                <i class="fas fa-redo"></i> Buat Lagi
+            </button>
+            <button class="rating-btn" id="ratingBtn">
+                <i class="fas fa-star"></i> Beri Rating
+            </button>
+        </div>
+        
+        <div class="divider"></div>
+        
+        <footer>
+            <p>Dibuat dengan <i class="fas fa-heart" style="color: #e74c3c;"></i> untuk pengalaman terbaik</p>
+            <p class="author-credit">Created By <a href="https://t.me/kingepepp" target="_blank" class="author-link">./yanzxofficial</a></p>
+        </footer>
+    </div>
+
+    <!-- Modal Rating -->
+    <div class="modal-overlay" id="ratingModal">
+        <div class="modal-content">
+            <span class="close-modal" id="closeModal">&times;</span>
+            
+            <div class="rating-form" id="ratingForm">
+                <h2 class="modal-title">Beri Rating Pengalaman Anda</h2>
+                
+                <div class="emoji-expression" id="emojiExpression">😶</div>
+                <div class="rating-text" id="ratingText">Pilih rating dengan menekan bintang</div>
+                
+                <div class="rating-stars">
+                    <div class="star" data-value="1">★</div>
+                    <div class="star" data-value="2">★</div>
+                    <div class="star" data-value="3">★</div>
+                    <div class="star" data-value="4">★</div>
+                    <div class="star" data-value="5">★</div>
+                </div>
+                
+                <div class="rating-comment">
+                    <label for="ratingComment"><i class="fas fa-comment"></i> Pesan (opsional):</label>
+                    <textarea id="ratingComment" placeholder="Bagaimana pengalaman Anda menggunakan generator QR code ini?"></textarea>
+                </div>
+                
+                <button class="submit-rating" id="submitRating">
+                    <i class="fas fa-paper-plane"></i> Kirim Rating
+                </button>
+            </div>
+            
+            <div class="rating-success" id="ratingSuccess">
+                <i class="fas fa-check-circle"></i>
+                <h3>Terima Kasih Atas Rating Anda!</h3>
+                <p>Umpan balik Anda sangat berarti untuk pengembangan kami.</p>
+                <button class="submit-rating" id="closeSuccess">Tutup</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const inputTypeRadios = document.querySelectorAll('input[name="inputType"]');
+            const inputLabel = document.getElementById('inputLabel');
+            const customTextInput = document.getElementById('customText');
+            const generateBtn = document.getElementById('generateBtn');
+            const resultSection = document.getElementById('resultSection');
+            const inputSection = document.getElementById('inputSection');
+            const successMessage = document.getElementById('successMessage');
+            const downloadBtn = document.getElementById('downloadBtn');
+            const createAgainBtn = document.getElementById('createAgainBtn');
+            const ratingBtn = document.getElementById('ratingBtn');
+            const qrcodeDiv = document.getElementById('qrcode');
+            const errorMessage = document.getElementById('errorMessage');
+            const radioOptions = document.querySelectorAll('.radio-option');
+            const particlesContainer = document.getElementById('particles');
+            
+            // Elements for rating modal
+            const ratingModal = document.getElementById('ratingModal');
+            const closeModal = document.getElementById('closeModal');
+            const stars = document.querySelectorAll('.star');
+            const emojiExpression = document.getElementById('emojiExpression');
+            const ratingText = document.getElementById('ratingText');
+            const ratingComment = document.getElementById('ratingComment');
+            const submitRating = document.getElementById('submitRating');
+            const ratingForm = document.getElementById('ratingForm');
+            const ratingSuccess = document.getElementById('ratingSuccess');
+            const closeSuccess = document.getElementById('closeSuccess');
+            
+            let currentQRCode = null;
+            let selectedRating = 0;
+            
+            // Emoji expressions for each rating
+            const ratingEmojis = {
+                1: { emoji: '😠', text: 'Sangat Buruk' },
+                2: { emoji: '😕', text: 'Buruk' },
+                3: { emoji: '😐', text: 'Biasa Saja' },
+                4: { emoji: '😊', text: 'Bagus' },
+                5: { emoji: '😍', text: 'Luar Biasa!' }
+            };
+            
+            function createParticles() {
+                const particlesCount = window.innerWidth < 768 ? 15 : 20;
+                for (let i = 0; i < particlesCount; i++) {
+                    const particle = document.createElement('div');
+                    particle.classList.add('particle');
+                    
+                    const size = Math.random() * 15 + 5;
+                    const posX = Math.random() * 100;
+                    const posY = Math.random() * 100;
+                    const delay = Math.random() * 15;
+                    const duration = Math.random() * 10 + 15;
+                    
+                    particle.style.width = `${size}px`;
+                    particle.style.height = `${size}px`;
+                    particle.style.left = `${posX}vw`;
+                    particle.style.top = `${posY}vh`;
+                    particle.style.animationDelay = `${delay}s`;
+                    particle.style.animationDuration = `${duration}s`;
+                    
+                    particlesContainer.appendChild(particle);
+                }
+            }
+            
+            createParticles();
+            
+            // Function to create confetti animation
+            function createConfetti() {
+                const colors = ['#ff0000', '#00ff00', '#0000ff', '#ffff00', '#ff00ff', '#00ffff', '#ff7f00'];
+                const confettiCount = 150;
+                
+                for (let i = 0; i < confettiCount; i++) {
+                    const confetti = document.createElement('div');
+                    confetti.classList.add('confetti');
+                    
+                    const color = colors[Math.floor(Math.random() * colors.length)];
+                    const size = Math.random() * 10 + 5;
+                    const posX = Math.random() * window.innerWidth;
+                    const duration = Math.random() * 3 + 2;
+                    
+                    confetti.style.width = `${size}px`;
+                    confetti.style.height = `${size}px`;
+                    confetti.style.backgroundColor = color;
+                    confetti.style.left = `${posX}px`;
+                    confetti.style.animation = `confettiRain ${duration}s linear forwards`;
+                    
+                    document.body.appendChild(confetti);
+                    
+                    // Remove confetti after animation completes
+                    setTimeout(() => {
+                        confetti.remove();
+                    }, duration * 1000);
+                }
+            }
+            
+            // Rating functionality
+            ratingBtn.addEventListener('click', function() {
+                ratingModal.classList.add('active');
+            });
+            
+            closeModal.addEventListener('click', function() {
+                ratingModal.classList.remove('active');
+                resetRating();
+            });
+            
+            closeSuccess.addEventListener('click', function() {
+                ratingModal.classList.remove('active');
+                resetRating();
+            });
+            
+            stars.forEach(star => {
+                star.addEventListener('click', function() {
+                    const value = parseInt(this.getAttribute('data-value'));
+                    selectedRating = value;
+                    
+                    // Update stars
+                    stars.forEach(s => {
+                        const starValue = parseInt(s.getAttribute('data-value'));
+                        if (starValue <= value) {
+                            s.classList.add('active');
+                        } else {
+                            s.classList.remove('active');
+                        }
+                    });
+                    
+                    // Update emoji and text
+                    if (ratingEmojis[value]) {
+                        emojiExpression.textContent = ratingEmojis[value].emoji;
+                        ratingText.textContent = ratingEmojis[value].text;
+                    }
+                });
+            });
+            
+            submitRating.addEventListener('click', function() {
+                if (selectedRating === 0) {
+                    alert('Silakan pilih rating terlebih dahulu!');
+                    return;
+                }
+                
+                // Send rating to Telegram bot
+                sendRatingToTelegram(selectedRating, ratingComment.value);
+                
+                // Show success message
+                ratingForm.style.display = 'none';
+                ratingSuccess.style.display = 'block';
+                
+                // Create confetti animation
+                createConfetti();
+            });
+            
+            function resetRating() {
+                selectedRating = 0;
+                stars.forEach(star => star.classList.remove('active'));
+                emojiExpression.textContent = '😶';
+                ratingText.textContent = 'Pilih rating dengan menekan bintang';
+                ratingComment.value = '';
+                ratingForm.style.display = 'block';
+                ratingSuccess.style.display = 'none';
+            }
+            
+            function sendRatingToTelegram(rating, comment) {
+                // Telegram bot details
+                const botToken = '8443171487:AAGxrqc7HZpASXiNk9_w0WI6TBi7GmHD-Ho';
+                const chatId = '7944098851';
+                
+                // Prepare message
+                const message = `⭐️ *Rating QR Code Generator* ⭐️%0A%0A` +
+                               `*Rating:* ${'★'.repeat(rating)}${'☆'.repeat(5 - rating)}%0A` +
+                               `*Komentar:* ${comment || 'Tidak ada komentar'}%0A%0A` +
+                               `*Waktu:* ${new Date().toLocaleString('id-ID')}%0A` +
+                               `*User Agent:* ${navigator.userAgent.substring(0, 50)}...`;
+                
+                // Send message to Telegram bot
+                fetch(`https://api.telegram.org/bot${botToken}/sendMessage?chat_id=${chatId}&text=${message}&parse_mode=Markdown`)
+                    .then(response => response.json())
+                    .then(data => {
+                        console.log('Rating sent to Telegram:', data);
+                    })
+                    .catch(error => {
+                        console.error('Error sending rating to Telegram:', error);
+                    });
+            }
+            
+            // QR Code functionality
+            radioOptions.forEach(option => {
+                option.addEventListener('click', function() {
+                    radioOptions.forEach(opt => opt.classList.remove('selected'));
+                    this.classList.add('selected');
+                    const radioInput = this.querySelector('input');
+                    radioInput.checked = true;
+                    updateInputLabel(radioInput.value);
+                });
+            });
+            
+            function updateInputLabel(type) {
+                switch(type) {
+                    case 'custom':
+                        inputLabel.innerHTML = '<i class="fas fa-pen"></i> Masukkan custom text:';
+                        customTextInput.placeholder = 'Ketik teks di sini';
+                        break;
+                    case 'url':
+                        inputLabel.innerHTML = '<i class="fas fa-link"></i> Masukkan URL:';
+                        customTextInput.placeholder = 'https://example.com';
+                        break;
+                    case 'whatsapp':
+                        inputLabel.innerHTML = '<i class="fab fa-whatsapp"></i> Masukkan nomor WhatsApp:';
+                        customTextInput.placeholder = '+628123456789';
+                        break;
+                    case 'contact':
+                        inputLabel.innerHTML = '<i class="fas fa-address-card"></i> Masukkan informasi kontak:';
+                        customTextInput.placeholder = 'Nama, nomor telepon, email, dll.';
+                        break;
+                }
+            }
+            
+            function validateInput(type, value) {
+                errorMessage.style.display = 'none';
+                if (!value.trim()) {
+                    errorMessage.textContent = 'Input tidak boleh kosong!';
+                    errorMessage.style.display = 'block';
+                    return false;
+                }
+                if (type === 'url') {
+                    if (!value.startsWith('http://') && !value.startsWith('https://')) {
+                        errorMessage.textContent = 'URL harus dimulai dengan http:// atau https://';
+                        errorMessage.style.display = 'block';
+                        return false;
+                    }
+                }
+                if (type === 'whatsapp') {
+                    const phoneNumber = value.replace(/\D/g, '');
+                    if (phoneNumber.length < 10) {
+                        errorMessage.textContent = 'Nomor WhatsApp tidak valid';
+                        errorMessage.style.display = 'block';
+                        return false;
+                    }
+                }
+                return true;
+            }
+            
+            generateBtn.addEventListener('click', function() {
+                const inputType = document.querySelector('input[name="inputType"]:checked').value;
+                let inputText = customTextInput.value.trim();
+                
+                if (!validateInput(inputType, inputText)) return;
+                
+                const originalText = generateBtn.innerHTML;
+                generateBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Membuat...';
+                generateBtn.disabled = true;
+                
+                setTimeout(() => {
+                    switch(inputType) {
+                        case 'whatsapp':
+                            const phoneNumber = inputText.replace(/\D/g, '');
+                            inputText = `https://wa.me/${phoneNumber}`;
+                            break;
+                        case 'contact':
+                            const contactInfo = inputText.split(',');
+                            if (contactInfo.length >= 2) {
+                                inputText = `BEGIN:VCARD\nVERSION:3.0\nN:${contactInfo[0].trim()}\nTEL:${contactInfo[1].trim()}\nEND:VCARD`;
+                            }
+                            break;
+                        case 'url':
+                            if (!inputText.startsWith('http://') && !inputText.startsWith('https://')) {
+                                inputText = 'https://' + inputText;
+                            }
+                            break;
+                    }
+                    
+                    qrcodeDiv.innerHTML = '';
+                    
+                    QRCode.toCanvas(inputText, {
+                        width: window.innerWidth < 480 ? 180 : 220,
+                        margin: 1,
+                        color: {
+                            dark: '#185a9d',
+                            light: '#ffffff'
+                        }
+                    }, function(error, canvas) {
+                        if (error) {
+                            console.error(error);
+                            errorMessage.textContent = 'Terjadi kesalahan saat membuat QR code.';
+                            errorMessage.style.display = 'block';
+                        } else {
+                            qrcodeDiv.appendChild(canvas);
+                            resultSection.style.display = 'block';
+                            successMessage.style.display = 'block';
+                            createAgainBtn.style.display = 'inline-flex';
+                            ratingBtn.style.display = 'inline-flex';
+                            currentQRCode = inputText;
+                            
+                            setTimeout(() => {
+                                resultSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                            }, 300);
+                        }
+                        
+                        generateBtn.innerHTML = originalText;
+                        generateBtn.disabled = false;
+                    });
+                }, 800); 
+            });
+            
+            downloadBtn.addEventListener('click', function() {
+                if (!currentQRCode) return;
+                const canvas = qrcodeDiv.querySelector('canvas');
+                if (!canvas) return;
+                
+                downloadBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Mengunduh...';
+                
+                setTimeout(() => {
+                    try {
+                        const link = document.createElement('a');
+                        link.download = 'qrcode.png';
+                        link.href = canvas.toDataURL('image/png');
+                        document.body.appendChild(link);
+                        link.click();
+                        document.body.removeChild(link);
+                        
+                        const originalText = downloadBtn.innerHTML;
+                        downloadBtn.innerHTML = '<i class="fas fa-check"></i> Terunduh!';
+                        
+                        setTimeout(() => {
+                            downloadBtn.innerHTML = '<i class="fas fa-download"></i> Download QR Code';
+                        }, 2000);
+                    } catch (error) {
+                        errorMessage.textContent = 'Terjadi kesalahan saat mengunduh QR code.';
+                        errorMessage.style.display = 'block';
+                        console.error(error);
+                    }
+                }, 500);
+            });
+            
+            createAgainBtn.addEventListener('click', function() {
+                customTextInput.value = '';
+                resultSection.style.display = 'none';
+                createAgainBtn.style.display = 'none';
+                ratingBtn.style.display = 'none';
+                successMessage.style.display = 'none';
+                
+                setTimeout(() => {
+                    inputSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }, 300);
+            });
+        });
+    </script>
+</body>
+</html>
